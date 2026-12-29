@@ -1,64 +1,73 @@
-# miles-workflow
+# Miles Workflow
 
-A provider-neutral Codex skill for testing decisions, delegating with less context, and finding failures in long logs. No API key or external agent is required.
+**Built with Codex, for Codex.** · [中文说明](docs/README.zh-CN.md)
 
-用一个问题检验决策，用最少的必要材料交接任务，读长日志时保留能回查的行号。
+I’m Miles, a university student building tools with Codex. I built this experimental skill to answer a question I kept coming back to. How can two agents read the same 10,000 lines and still miss the same error?
 
-## 试一试
+Miles Workflow asks Codex to challenge its first answer, split independent work across agents and verify the result against the original evidence. The goal is to spend fewer tokens on repeated work. We test that goal instead of promising a fixed saving.
 
-> 两家店每天合计有 20 单顾客排队后离开，每单毛利 12 元，每月营业 26 天。自助点单机每台月租 5,000 元，厂商称能挽回九成弃单。值得签一年吗？
+**Think better. Spend less. Deliver reliably.**
 
-如果一台能覆盖两家店，按厂商估计，每月新增毛利扣除租金后还有 616 元。若每店都要一台，结果变成每月亏 4,384 元。还有一个更便宜的验证办法。先在高峰期记录顾客究竟在等点单还是等出餐。若瓶颈在厨房，加快点单未必能留住顾客。
+我是大学生开发者 Miles。我用 Codex 优化 Codex 的工作流，探索怎样减少重复阅读和 Token 消耗，让多个代理分工、交接、复核。外部委派可选，须由你指定并授权代理。想尝试时，我推荐先评估 DeepSeek Harness。
 
-这个技能鼓励助手找出**会改变结论的问题**，并给出可以动手验证的方法。
+### Try it
 
-## 安装
+A faster cache can serve the wrong customer’s price. A shorter log can hide the one failing check. Try this with the experimental skill installed:
 
-将仓库克隆到个人技能目录。已有同名技能时请先比较版本，避免覆盖。
+```text
+$miles-workflow
+Should we cache prices by SKU alone if prices vary by tenant and region?
+Give the smallest test that could change your recommendation. No edits.
+```
 
-**Windows PowerShell**
+Look for two collision tests, one per dimension, and a reason to hold the change. If the answer only recommends a faster cache, the review failed.
+
+## What changes?
+
+- The [skill](SKILL.md) asks Codex to challenge assumptions, decide whether a handoff earns its overhead and recheck primary evidence. Simple questions go straight to an answer.
+- Delegation is optional. External work needs a provider chosen by the user and explicit scope and cost approval. I recommend evaluating DeepSeek Harness if you want to try external delegation. No connector is bundled and nothing is sent automatically.
+- The independent [log helper](scripts/focus.py) prints overlapping matches once, with original line numbers. Python 3.10+ standard library only. No account, API key or network needed for the helper or local tests. Codex itself may require authentication and incur charges.
+
+**Before / after, measured on synthetic data.** A 160,055-byte log contained four incidents. The default 232-byte excerpt retained three. Line 6100 was missing even though no selected lines were omitted. [Reproduce and recover the fourth](examples/README.md). This is a text comparison. Model savings and quality are unmeasured.
+
+## Quick start
+
+Check for existing copies first, including project and legacy directories. Install in **one** scope only.
+
+Windows PowerShell
 
 ```powershell
-git clone https://github.com/ZexuCheng-Miles/miles-workflow.git "$HOME/.codex/skills/miles-workflow"
+$dest = Join-Path $HOME '.agents/skills/miles-workflow'
+if (Test-Path -LiteralPath $dest) { throw 'Existing installation' }
+git clone https://github.com/ZexuCheng-Miles/miles-workflow.git $dest
 ```
 
-**macOS / Linux**
+macOS / Linux
 
 ```sh
-git clone https://github.com/ZexuCheng-Miles/miles-workflow.git "${CODEX_HOME:-$HOME/.codex}/skills/miles-workflow"
+dest="$HOME/.agents/skills/miles-workflow"
+test ! -e "$dest" && test ! -L "$dest" && git clone https://github.com/ZexuCheng-Miles/miles-workflow.git "$dest"
 ```
 
-如果自定义了 Codex 主目录，请使用其下的 `skills/miles-workflow`。在新会话试用 `$miles-workflow`，或直接描述任务。自动选择取决于宿主和当前指令。
+For one project, substitute `.agents/skills/miles-workflow` under the project root. Start a new Codex session there, check the skill picker and try the prompt above. If absent, check the folder name, case of SKILL.md and duplicate names. See [paths, custom homes, update and removal](docs/install.md) and [OpenAI Codex Skills](https://developers.openai.com/codex/skills/). Explicit invocation is the most reproducible option. Automatic selection varies by host and available context.
 
-## 适用场景
-
-| 任务 | 做法 |
-| --- | --- |
-| 方案选择 | 写出关键假设、反证和最便宜的验证办法 |
-| 多代理协作 | 只拆独立任务，交接必要原文、权限和验收条件，主代理复核 |
-| 长日志排查 | 合并相邻命中，保留行号，标明截断或遮蔽 |
-| 扩展工具 | 审查来源和权限，在相同样本上验证质量与成本，准备回滚 |
-
-简单问题直接回答。工作流不更改全局配置，不安装钩子，不自动调用外部模型。外部委派完全可选，服务由使用者自行选择并授权。详见 [扩展与委派](extend.md)。
-
-## 本地日志工具
-
-在仓库目录运行。仅需 Python 3.10+ 标准库。把示例文件名换成自己的 UTF-8 文本日志。
+For a local trial from this checkout, run the following. Substitute `python3` if needed. Expect one missed line in the comparison and a green test suite.
 
 ```sh
-python -I -B focus.py build.log --context 2
-python -I -B focus.py build.log --contains "timeout"
-python -I -B focus.py build.log --lines 120:145
-python -I -B test_focus.py
+python -I -B benchmarks/offline.py
+python -m unittest discover -s tests -v
 ```
 
-退出码 `0` 表示有匹配且选中片段已完整输出，`1` 表示无匹配或读取失败，`2` 表示参数错误，`3` 表示输出不完整、已遮蔽或范围越界。原始程序是否成功仍需核对其退出码和测试总数。
+## Where to go next
 
-测试使用临时合成数据，覆盖十万行日志、相邻错误、中文、截断和部分敏感字段。关键词可能漏检，遮蔽规则不能保证清除所有秘密。只在可信的本地文本上使用，分享前请检查输出。
+[Flow and evidence](docs/architecture.md) · [Three developer exercises and a retail decision](examples/README.md) · [Paired benchmark plan](docs/benchmarks.md)
 
-## 文件
+Set your own acceptance thresholds, allowed tools and delegation limits in the task. The host controls permissions. Reading the skill and coordinating agents may increase cost. These instructions neither train the model nor update themselves.
 
-- [SKILL.md](SKILL.md) 记录按需使用的工作流程。
-- [extend.md](extend.md) 说明工具审查、回滚与可选委派。
-- [focus.py](focus.py) 提取带行号的日志片段。
-- [test_focus.py](test_focus.py) 离线回归测试。
+Use trusted local UTF-8 logs only. Keywords can miss errors. Clipping and masking can hide context or expose secrets. See [security and reporting](SECURITY.md) before sharing output. Exit codes and recovery steps are in the examples.
+
+[Contribute](CONTRIBUTING.md) · [Changes and limits](CHANGELOG.md) · [Roadmap](docs/architecture.md)
+
+[MIT License](LICENSE)
+
+By Miles.

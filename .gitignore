@@ -1,0 +1,36 @@
+# Local configuration and secrets
+.env*
+*.pem
+*.p12
+*.key
+*.pfx
+*.kdbx
+*.secrets.*
+*credentials*.json
+auth.json
+id_rsa*
+id_ed25519*
+.codex/
+.agents/
+.vscode/
+.idea/
+private/
+local/
+config.toml
+# Outputs and environments
+*.log
+*.log.*
+*.jsonl
+*.tmp
+*.bak
+*.py[cod]
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.DS_Store
+results/
+benchmarks/local*/
+!benchmarks/offline-result.json
+!benchmarks/runs.csv

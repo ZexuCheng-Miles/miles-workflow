@@ -1,0 +1,23 @@
+{
+  "os": "Windows 11",
+  "python": "3.15.2",
+  "focus_sha256_lf": "e67e9dd4b66385eec853b2786ee7305428c8286b06dff581fbbfae833edb5717",
+  "input_sha256": "b3bfdadd512c73e47cb57aeb554e748f88b8006b4271fb0d0596e9f0654dfca2",
+  "full_bytes": 160055,
+  "full_events": [
+    37,
+    38,
+    6100,
+    9997
+  ],
+  "excerpt_bytes": 232,
+  "excerpt_events": [
+    37,
+    38,
+    9997
+  ],
+  "missed": [
+    6100
+  ],
+  "summary": "lines=10000 matches=3 shown=7 omitted=0 clipped=0 redacted=0"
+}
