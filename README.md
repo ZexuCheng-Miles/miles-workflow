@@ -2,13 +2,11 @@
 
 **Built with Codex, for Codex.** · [中文说明](docs/README.zh-CN.md)
 
-I’m Miles, a university student building tools with Codex. I built this experimental skill to answer a question I kept coming back to. How can two agents read the same 10,000 lines and still miss the same error?
-
-Miles Workflow asks Codex to challenge its first answer, split independent work across agents and verify the result against the original evidence. The goal is to spend fewer tokens on repeated work. We test that goal instead of promising a fixed saving.
+I’m a college student and a developer, and I’m trying to use Codex to improve the way Codex works. I want to use fewer tokens as I work and explore how multiple agents can split up tasks, hand work off and double-check each other’s results. I’m also experimenting with outsourcing tasks to an external agent. You’ll need to choose one yourself. My personal pick is DeepSeek Harness.
 
 **Think better. Spend less. Deliver reliably.**
 
-我是大学生开发者 Miles。我用 Codex 优化 Codex 的工作流，探索怎样减少重复阅读和 Token 消耗，让多个代理分工、交接、复核。外部委派可选，须由你指定并授权代理。想尝试时，我推荐先评估 DeepSeek Harness。
+我是一个大学生开发者 尝试利用codex优化codex的工作流 旨在减少工作工程中的token消耗 并探索多agent协作、工作外包（外包agent需指定 本人更推荐deepseek harness）让多个代理分工、交接、复核
 
 ### Try it
 

@@ -2,9 +2,7 @@
 
 **用 Codex，优化 Codex。** · [English](../README.md)
 
-我是 Miles，一名大学生开发者。我用 Codex 写了这个实验性技能，想解决一个反复遇到的问题：两个代理读了同一万行日志，为什么还会漏掉同一处错误？
-
-Miles Workflow 让 Codex 先找出可能推翻判断的证据，再把独立任务交给不同代理，最后回到原始记录验收。目标是减少重复阅读和无效的 Token 消耗。实际收益要靠对照测试验证。
+我是一个大学生开发者 尝试利用codex优化codex的工作流 旨在减少工作工程中的token消耗 并探索多agent协作、工作外包（外包agent需指定 本人更推荐deepseek harness）让多个代理分工、交接、复核
 
 **Think better. Spend less. Deliver reliably.**
 
